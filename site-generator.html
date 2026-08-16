@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Norixa — describe a site, get a proof</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#e7e8e1;
+    --panel:#f6f6f2;
+    --ink:#1c1f1b;
+    --muted:#6c7266;
+    --line:#c7c9bd;
+    --line-soft:#d8d9cf;
+    --moss:#33513c;
+    --moss-dim:#7f9084;
+    --brick:#8a3a29;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:36px 24px;
+  }
+  .sheet{
+    max-width:1180px;
+    margin:0 auto;
+    background:var(--panel);
+    border:1px solid var(--line);
+    box-shadow:0 1px 0 var(--line-soft);
+  }
+
+  /* ---- Letterhead ---- */
+  .letterhead{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    padding:26px 32px 20px;
+    border-bottom:2px solid var(--ink);
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .mark{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .mark .glyph{
+    width:34px;height:34px;
+    border:1.5px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Source Serif 4', serif;
+    font-weight:700;
+    font-size:17px;
+  }
+  .mark .name{
+    font-family:'Source Serif 4', serif;
+    font-size:23px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .mark .tagline{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    margin-top:2px;
+  }
+  .ticket-meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    text-align:right;
+    line-height:1.7;
+  }
+  .ticket-meta b{color:var(--ink);}
+
+  /* ---- Body grid ---- */
+  .body-grid{
+    display:grid;
+    grid-template-columns:360px 1fr;
+  }
+  @media (max-width:880px){
+    .body-grid{grid-template-columns:1fr;}
+  }
+
+  .spec{
+    padding:28px 32px 32px;
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+  .field{display:flex;flex-direction:column;gap:8px;}
+  .field-name{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  textarea{
+    width:100%;
+    min-height:150px;
+    resize:vertical;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    padding:4px 0 10px;
+    outline:none;
+  }
+  textarea:focus{border-bottom-color:var(--ink);}
+  textarea::placeholder{color:#9a9c8f;}
+
+  .refs{display:flex;flex-wrap:wrap;gap:8px;}
+  .ref{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink);
+    background:transparent;
+    border:1px solid var(--line);
+    padding:7px 11px;
+    cursor:pointer;
+  }
+  .ref:hover{border-color:var(--ink);background:var(--paper);}
+
+  .upload-zone{
+    border:1px dashed var(--line);
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    cursor:pointer;
+    text-align:center;
+  }
+  .upload-zone:hover{border-color:var(--ink);}
+  .upload-zone.dragover{border-color:var(--moss);background:var(--paper);}
+  .upload-zone input{display:none;}
+  .upload-hint{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .media-list{display:flex;flex-direction:column;gap:6px;}
+  .media-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    border:1px solid var(--line);
+    padding:6px 8px;
+    background:var(--paper);
+  }
+  .media-item img,.media-item video{
+    width:32px;height:32px;
+    object-fit:cover;
+    border:1px solid var(--line);
+    background:#fff;
+  }
+  .media-item .file-icon{
+    width:32px;height:32px;
+    border:1px solid var(--line);
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    color:var(--muted);
+  }
+  .media-item .file-name{
+    flex:1;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .media-item .file-remove{
+    background:none;
+    border:none;
+    color:var(--muted);
+    cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    line-height:1;
+    padding:2px 4px;
+  }
+  .media-item .file-remove:hover{color:var(--brick);}
+
+  .draft-btn{
+    margin-top:6px;
+    background:var(--ink);
+    color:var(--panel);
+    border:none;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:12.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:15px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+  }
+  .draft-btn:hover{background:var(--moss);}
+  .draft-btn:disabled{background:var(--line);color:var(--muted);cursor:not-allowed;}
+
+  .note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    min-height:15px;
+  }
+  .note.error{color:var(--brick);}
+
+  .spinner{
+    width:12px;height:12px;
+    border:2px solid var(--panel);
+    border-top-color:transparent;
+    border-radius:50%;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---- Proof panel ---- */
+  .proof{
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+  .proof-bar{
+    display:flex;
+    align-items:center;
+    border-bottom:1px solid var(--line);
+    padding:0 16px;
+    gap:2px;
+  }
+  .tab{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    padding:15px 14px;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+  }
+  .tab.active{color:var(--ink);border-bottom-color:var(--ink);}
+  .proof-actions{
+    margin-left:auto;
+    display:flex;
+    gap:8px;
+  }
+  .proof-actions button{
+    background:none;
+    border:1px solid var(--line);
+    color:var(--muted);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    padding:7px 10px;
+    cursor:pointer;
+  }
+  .proof-actions button:hover{color:var(--ink);border-color:var(--ink);}
+
+  .stamp{
+    position:absolute;
+    top:16px;right:22px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.1em;
+    padding:5px 10px;
+    border:1.5px dashed var(--moss-dim);
+    color:var(--moss-dim);
+    transform:rotate(-6deg);
+    z-index:2;
+    background:var(--panel);
+    transition:opacity .2s ease;
+  }
+  .stamp.proofed{
+    border:1.5px solid var(--moss);
+    color:var(--moss);
+  }
+
+  .proof-body{flex:1;position:relative;min-height:560px;background:#fff;}
+  .empty{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--panel);
+    color:var(--muted);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-align:center;
+    padding:20px;
+    gap:14px;
+  }
+  .empty svg{opacity:0.5;}
+
+  iframe{width:100%;height:100%;border:none;display:none;background:#fff;}
+  iframe.visible{display:block;animation:fade .35s ease;}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+  pre.source{
+    display:none;
+    margin:0;
+    height:100%;
+    min-height:560px;
+    overflow:auto;
+    background:#f1f1ec;
+    color:#2a2d26;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    line-height:1.6;
+    padding:22px 24px;
+    white-space:pre-wrap;
+    word-break:break-word;
+    border-top:1px solid var(--line);
+  }
+  pre.source.visible{display:block;}
+
+  .toast{
+    position:fixed;
+    bottom:26px;left:50%;
+    transform:translateX(-50%);
+    background:var(--ink);
+    color:var(--panel);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    padding:10px 16px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease;
+  }
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="letterhead">
+    <div class="mark">
+      <div class="glyph">N</div>
+      <div>
+        <div class="name">Norixa</div>
+        <div class="tagline">Describe a site — get a proof to review</div>
+      </div>
+    </div>
+    <div class="ticket-meta">
+      JOB No. <b id="jobNo">—</b><br>
+      MODEL <b>claude-sonnet-4-6</b>
+    </div>
+  </div>
+
+  <div class="body-grid">
+    <div class="spec">
+      <div class="field">
+        <div class="field-name">What are you building</div>
+        <textarea id="brief" placeholder="A moody portfolio for a jazz photographer — dark background, one large hero photo, a grid of shots below, contact form at the bottom."></textarea>
+      </div>
+
+      <div class="field">
+        <div class="field-name">Reference jobs</div>
+        <div class="refs">
+          <div class="ref" data-fill="A one-page landing site for a small coffee roastery. Warm, earthy colors, hero with tagline, product grid, and a newsletter signup.">Coffee brand</div>
+          <div class="ref" data-fill="A minimalist personal blog homepage with a list of recent posts, an about blurb, and a sidebar with tags.">Personal blog</div>
+          <div class="ref" data-fill="A pricing page for a SaaS app with three tiers, a feature comparison table, and an FAQ section.">Pricing page</div>
+          <div class="ref" data-fill="A single-page portfolio for a freelance illustrator, playful and colorful, with an image gallery and a contact section.">Portfolio</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-name">Media to include</div>
+        <label class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept="image/*,video/*" multiple>
+          <div class="upload-hint">Click to add photos or video, or drop them here</div>
+        </label>
+        <div class="media-list" id="mediaList"></div>
+      </div>
+
+      <button class="draft-btn" id="draftBtn">Draft it</button>
+      <div class="note" id="note"></div>
+    </div>
+
+    <div class="proof">
+      <div class="stamp" id="stamp">pending</div>
+      <div class="proof-bar">
+        <div class="tab active" data-tab="preview">Preview</div>
+        <div class="tab" data-tab="source">Source</div>
+        <div class="proof-actions">
+          <button id="copyBtn">Copy source</button>
+          <button id="downloadBtn">Download file</button>
+        </div>
+      </div>
+      <div class="proof-body">
+        <div class="empty" id="emptyState">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="4" y="4" width="32" height="32" stroke="#6c7266" stroke-width="1.2"/><path d="M4 12h32M14 4v32" stroke="#6c7266" stroke-width="1.2"/></svg>
+          <div>No proof yet.<br>Fill out the specification and draft it.</div>
+        </div>
+        <iframe id="preview"></iframe>
+        <pre class="source" id="sourceView"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied source</div>
+
+<script>
+  const briefEl = document.getElementById('brief');
+  const draftBtn = document.getElementById('draftBtn');
+  const noteEl = document.getElementById('note');
+  const previewEl = document.getElementById('preview');
+  const sourceViewEl = document.getElementById('sourceView');
+  const emptyStateEl = document.getElementById('emptyState');
+  const tabs = document.querySelectorAll('.tab');
+  const toastEl = document.getElementById('toast');
+  const stampEl = document.getElementById('stamp');
+  const jobNoEl = document.getElementById('jobNo');
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('fileInput');
+  const mediaListEl = document.getElementById('mediaList');
+  let currentCode = '';
+  let mediaFiles = []; // { token, name, type, dataUrl }
+  let mediaCounter = 0;
+
+  jobNoEl.textContent = String(Math.floor(1000 + Math.random()*9000));
+
+  function readFileAsDataUrl(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderMediaList(){
+    mediaListEl.innerHTML = '';
+    mediaFiles.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'media-item';
+      const thumb = m.type.startsWith('image/')
+        ? `<img src="${m.dataUrl}" alt="">`
+        : m.type.startsWith('video/')
+          ? `<video src="${m.dataUrl}" muted></video>`
+          : `<div class="file-icon">FILE</div>`;
+      row.innerHTML = `${thumb}<div class="file-name">${m.name}</div><button class="file-remove" data-token="${m.token}" title="Remove">&times;</button>`;
+      mediaListEl.appendChild(row);
+    });
+    mediaListEl.querySelectorAll('.file-remove').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mediaFiles = mediaFiles.filter(m => m.token !== btn.dataset.token);
+        renderMediaList();
+      });
+    });
+  }
+
+  async function addFiles(fileList){
+    for(const file of fileList){
+      if(!file.type.startsWith('image/') && !file.type.startsWith('video/')) continue;
+      mediaCounter += 1;
+      const token = `ASSET_${mediaCounter}`;
+      const dataUrl = await readFileAsDataUrl(file);
+      mediaFiles.push({ token, name: file.name, type: file.type, dataUrl });
+    }
+    renderMediaList();
+  }
+
+  fileInput.addEventListener('change', (e) => {
+    addFiles(e.target.files);
+    fileInput.value = '';
+  });
+
+  uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.classList.add('dragover');
+  });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+  uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    if(e.dataTransfer.files) addFiles(e.dataTransfer.files);
+  });
+
+  document.querySelectorAll('.ref').forEach(ref => {
+    ref.addEventListener('click', () => {
+      briefEl.value = ref.dataset.fill;
+      briefEl.focus();
+    });
+  });
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      if (tab.dataset.tab === 'preview') {
+        previewEl.classList.add('visible');
+        sourceViewEl.classList.remove('visible');
+      } else {
+        sourceViewEl.classList.add('visible');
+        previewEl.classList.remove('visible');
+      }
+    });
+  });
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(()=>toastEl.classList.remove('show'), 1600);
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    if(!currentCode) return;
+    navigator.clipboard.writeText(currentCode).then(()=>showToast('Copied source'));
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    if(!currentCode) return;
+    const blob = new Blob([currentCode], {type:'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'draft-shop-site.html';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  function extractHtml(text){
+    let t = text.trim();
+    const fenceMatch = t.match(/```(?:html)?\s*([\s\S]*?)```/i);
+    if (fenceMatch) t = fenceMatch[1].trim();
+    return t;
+  }
+
+  function stampWatermark(html){
+    const badge = '<div style="position:fixed;bottom:14px;right:14px;z-index:2147483647;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.04em;color:#fff;background:rgba(20,20,20,0.6);padding:6px 11px;border-radius:3px;pointer-events:none;">Made with Norixa</div>';
+    if(/<\/body>/i.test(html)){
+      return html.replace(/<\/body>/i, badge + '</body>');
+    }
+    return html + badge;
+  }
+
+  async function draft(){
+    const brief = briefEl.value.trim();
+    if(!brief){
+      noteEl.textContent = 'Describe the site you want before drafting.';
+      noteEl.classList.add('error');
+      return;
+    }
+    noteEl.classList.remove('error');
+    draftBtn.disabled = true;
+    draftBtn.innerHTML = '<span class="spinner"></span> Drafting…';
+    noteEl.textContent = 'Sending the specification to the model…';
+    stampEl.textContent = 'in progress';
+    stampEl.classList.remove('proofed');
+
+    try {
+      const mediaNote = mediaFiles.length
+        ? `\n\nThe person has uploaded ${mediaFiles.length} media file(s) to use in the page. For each one, place it with an <img> or <video> tag (matching its type) using exactly the token below as the src attribute — do not alter the token or add a file extension:\n${mediaFiles.map(m => `- token "${m.token}" — original filename "${m.name}" (${m.type}), use this where a ${m.type.startsWith('video/') ? 'video' : 'photo'} fits the brief`).join('\n')}\nUse every token exactly once, in a spot that makes sense for the brief.`
+        : `\n\nNo media was uploaded, so do not reference external images; use CSS (gradients, shapes, emoji) instead of <img> tags pointing to files that don't exist.`;
+
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1000,
+          messages: [
+            {
+              role: "user",
+              content: `You are a web developer. Build a complete, single-file HTML webpage based on this brief:\n\n"${brief}"\n\nRequirements:\n- Return ONLY raw HTML. No markdown, no code fences, no explanation before or after.\n- Put all CSS in a <style> tag and all JS in a <script> tag, inline in the same file.\n- Make it visually polished: real layout, thoughtful color palette and typography, responsive.\n- Use placeholder text/content appropriate to the brief, no lorem ipsum.${mediaNote}\n- Start the response directly with <!DOCTYPE html>.`
+            }
+          ]
+        })
+      });
+
+      const data = await response.json();
+      const textBlocks = (data.content || []).filter(b => b.type === 'text').map(b => b.text);
+      const raw = textBlocks.join('\n');
+      if(!raw){
+        throw new Error('Empty response from model');
+      }
+      let html = extractHtml(raw);
+      mediaFiles.forEach(m => {
+        html = html.split(m.token).join(m.dataUrl);
+      });
+      html = stampWatermark(html);
+      currentCode = html;
+      sourceViewEl.textContent = html;
+      previewEl.srcdoc = html;
+      emptyStateEl.style.display = 'none';
+      previewEl.classList.add('visible');
+      tabs.forEach(t => t.classList.remove('active'));
+      document.querySelector('.tab[data-tab="preview"]').classList.add('active');
+      noteEl.textContent = 'Proof ready. Switch to Source for the file.';
+      stampEl.textContent = 'proofed';
+      stampEl.classList.add('proofed');
+    } catch (err) {
+      console.error(err);
+      noteEl.textContent = 'The draft failed to generate. Try again.';
+      noteEl.classList.add('error');
+      stampEl.textContent = 'pending';
+      stampEl.classList.remove('proofed');
+    } finally {
+      draftBtn.disabled = false;
+      draftBtn.textContent = 'Draft it';
+    }
+  }
+
+  draftBtn.addEventListener('click', draft);
+</script>
+
+</body>
+</html>
